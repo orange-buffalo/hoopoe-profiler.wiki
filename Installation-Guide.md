@@ -10,7 +10,7 @@ The core of hoopoe-profiler is the java agent to instrument the code of profiled
 2. Register hoopoe-agent.jar in application's java options:
     ```
     -javaagent:<path-to-hoopoe-agent.jar>
-    ``` 
+    ```
 
 For most application servers setup is done. We know some peculiarities of JBoss servers, see below if you use one.    
 
@@ -20,13 +20,14 @@ JBoss servers (AS, EAP, WildFly) have some special traits to be concerned when u
 
 1. `ModuleClassLoader` breaks javaclassloader contract ([MODULES-250](https://issues.jboss.org/browse/MODULES-250)).
 2. `LogManager` implementation is not friendly to java agents ([WFLY-895](https://issues.jboss.org/browse/WFLY-895)).
-Thus some additional steps required to setup hoopoe (agent registration, of course, should be also done as shown above). 
+
+Thus some additional steps required to setup hoopoe.
 
 **Domain mode**
 
 Edit `host.xml`:
 
-1. Set system properties to allow packages to be loaded from bootstrap classloader and fix log manager:
+1. Set system properties to allow packages to be loaded from bootstrap classloader and to fix log manager:
   ```xml
   <server name="server-one" group="main-server-group">
     <system-properties>
@@ -39,7 +40,7 @@ Edit `host.xml`:
 
 2. Locate `jboss-logmanager-*.jar` in `$JBOSS_HOME/modules/system/layers/base/org/jboss/logmanager/main`.
 
-3. Add this jar to bootstrap classloader:
+3. Add this jar to bootstrap classloader and enable hoopoe-agent.jar:
   ```xml
   <server name="server-one" group="main-server-group">
     ..
@@ -52,5 +53,24 @@ Edit `host.xml`:
     </jvm>
   ...
   ```
-    
 
+**Standalone mode**
+
+Edit `standalone.conf`:
+
+1. Locate the place where `JBOSS_MODULES_SYSTEM_PKGS` is configured and and the following after that (to allow packages to be loaded from bootstrap classloader):
+  ```bash
+  JBOSS_MODULES_SYSTEM_PKGS="$JBOSS_MODULES_SYSTEM_PKGS,hoopoe.core.bootstrap,org.jboss.logmanager"
+  ```   
+
+2. Locate `jboss-logmanager-*.jar` in `$JBOSS_HOME/modules/system/layers/base/org/jboss/logmanager/main`.
+
+3. Add this jar to bootstrap classloader and enable hoopoe-agent.jar. For this add to the end of the file:
+  ```bash
+  JAVA_OPTS="$JAVA_OPTS -Xbootclasspath/p:<path-to-log-manager.jar> -javaagent:<path-to-hoopoe-agent.jar>"
+  ```
+
+4. And finally fix log manager by adding the followingto the end of the file:
+  ```bash
+  JAVA_OPTS="$JAVA_OPTS -Djava.util.logging.manager=org.jboss.logmanager.LogManager" 
+  ```
