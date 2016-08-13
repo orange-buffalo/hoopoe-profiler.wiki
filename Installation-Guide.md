@@ -40,7 +40,7 @@ Edit `host.xml`:
 
 2. Locate `jboss-logmanager-*.jar` in `$JBOSS_HOME/modules/system/layers/base/org/jboss/logmanager/main`.
 
-3. Add this jar to bootstrap classloader and enable hoopoe-agent.jar:
+3. Add jboss-logmanager.jar to boot classpath and enable hoopoe-agent.jar:
   ```xml
   <server name="server-one" group="main-server-group">
     ..
@@ -65,12 +65,13 @@ Edit `standalone.conf`:
 
 2. Locate `jboss-logmanager-*.jar` in `$JBOSS_HOME/modules/system/layers/base/org/jboss/logmanager/main`.
 
-3. Add this jar to bootstrap classloader and enable hoopoe-agent.jar. For this add to the end of the file:
+3. Add jboss-logmanager.jar to boot classpath and enable hoopoe-agent.jar. Add to the end of the file:
   ```bash
-  JAVA_OPTS="$JAVA_OPTS -Xbootclasspath/p:<path-to-log-manager.jar> -javaagent:<path-to-hoopoe-agent.jar>"
+  JAVA_OPTS="$JAVA_OPTS -Xbootclasspath/p:<path-to-log-manager.jar>"
+  JAVA_OPTS="$JAVA_OPTS -javaagent:<path-to-hoopoe-agent.jar>"
   ```
 
-4. And finally fix log manager by adding the followingto the end of the file:
+4. And finally fix log manager by adding the following to the end of the file:
   ```bash
-  JAVA_OPTS="$JAVA_OPTS -Djava.util.logging.manager=org.jboss.logmanager.LogManager" 
+  JAVA_OPTS="$JAVA_OPTS -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
   ```
